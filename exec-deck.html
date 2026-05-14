@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LTTS R&R Executive Deck — FY 2025-26</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --navy:#1F3864;--gold:#F4B942;--blue:#2E75B6;--teal:#00B0A0;
+  --green:#70AD47;--orange:#ED7D31;--red:#C00000;--purple:#7B2FBE;
+  --white:#fff;--lgray:#F5F7FA;--mgray:#D0D0D0;--dgray:#404040;--xgray:#707070;
+}
+body{font-family:'Segoe UI',Calibri,sans-serif;background:#1a1a2e;color:var(--dgray);overflow:hidden;height:100vh}
+#deck{width:100vw;height:100vh;position:relative}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;background:#fff;overflow:hidden}
+.slide.active{display:flex}
+
+/* Nav */
+#nav{position:fixed;bottom:0;left:0;right:0;z-index:100;background:rgba(31,56,100,0.95);display:flex;align-items:center;justify-content:space-between;padding:6px 16px;height:38px}
+#nav button{background:none;border:1px solid rgba(244,185,66,0.5);color:var(--gold);padding:3px 14px;border-radius:3px;cursor:pointer;font-size:12px;font-weight:600;transition:.2s}
+#nav button:hover{background:var(--gold);color:var(--navy)}
+#nav button:disabled{opacity:.3;cursor:default}
+#slide-counter{color:#aabbd0;font-size:12px;font-weight:600}
+#progress{position:fixed;top:0;left:0;height:3px;background:var(--gold);transition:width .3s;z-index:101}
+#slide-dots{display:flex;gap:5px;align-items:center}
+.dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,0.25);cursor:pointer;transition:.2s}
+.dot.active{background:var(--gold)}
+
+/* Jump menu */
+#jump-btn{background:none;border:none;color:#aabbd0;font-size:11px;cursor:pointer;padding:2px 6px}
+#jump-menu{display:none;position:fixed;bottom:44px;left:50%;transform:translateX(-50%);background:rgba(20,30,60,0.97);border:1px solid rgba(244,185,66,0.3);border-radius:6px;padding:10px;z-index:200;width:340px;max-height:320px;overflow-y:auto}
+#jump-menu.open{display:block}
+#jump-menu div{padding:5px 10px;cursor:pointer;font-size:11px;color:#ccd;border-radius:3px;display:flex;align-items:center;gap:8px}
+#jump-menu div:hover{background:rgba(244,185,66,0.15);color:var(--gold)}
+#jump-menu div span{color:var(--gold);font-weight:700;min-width:22px}
+
+/* Common slide parts */
+.sec-label{height:28px;display:flex;align-items:center;padding:0 16px;font-size:9px;font-weight:700;letter-spacing:1.5px;color:#fff;flex-shrink:0}
+.slide-title{padding:10px 20px 4px;flex-shrink:0}
+.slide-title h2{font-size:20px;font-weight:700;color:var(--navy);line-height:1.2}
+.slide-title p{font-size:9px;color:var(--xgray);margin-top:2px;font-style:italic}
+.content{flex:1;padding:10px 20px 44px;overflow:hidden;display:flex;gap:14px}
+footer-strip{display:none}
+
+/* KPI cards */
+.kpi-row{display:flex;gap:10px}
+.kpi-card{flex:1;border-radius:3px;overflow:hidden}
+.kpi-card .accent{height:5px}
+.kpi-card .body{background:var(--lgray);padding:10px 12px 8px}
+.kpi-card .val{font-size:26px;font-weight:700;line-height:1.1}
+.kpi-card .lbl{font-size:8px;font-weight:700;color:var(--dgray);margin-top:4px}
+.kpi-card .sub{font-size:8px;color:var(--xgray);font-style:italic;margin-top:2px}
+
+/* WDTUS box */
+.wdtus{background:var(--lgray);border-left:5px solid var(--navy);padding:10px 14px;border-radius:2px}
+.wdtus h4{font-size:9px;font-weight:700;color:var(--navy);letter-spacing:1px;margin-bottom:8px}
+.wdtus-row{display:flex;align-items:flex-start;gap:10px;padding:5px 0;border-bottom:1px solid #dde}
+.wdtus-row:last-child{border-bottom:none}
+.wdtus-row .hdr{font-size:9px;font-weight:700;color:var(--navy);min-width:160px}
+.wdtus-row .txt{font-size:9px;color:var(--dgray);line-height:1.45}
+
+/* Stat strip */
+.stat-strip{display:flex;background:var(--lgray);border-left:5px solid var(--gold)}
+.stat-item{flex:1;padding:8px 12px;border-right:1px solid var(--mgray)}
+.stat-item:last-child{border-right:none}
+.stat-item .sv{font-size:20px;font-weight:700;color:var(--navy)}
+.stat-item .sl{font-size:8px;color:var(--xgray);margin-top:2px}
+
+/* Insight box */
+.ins-box{border-left:5px solid;background:var(--lgray);padding:10px 12px;border-radius:2px}
+.ins-box h4{font-size:10px;font-weight:700;margin-bottom:6px}
+.ins-box p{font-size:9px;color:var(--dgray);line-height:1.45}
+
+/* Table */
+table{width:100%;border-collapse:collapse;font-size:9px}
+table th{background:var(--lgray);color:var(--xgray);font-weight:700;padding:5px 8px;text-align:left;border-bottom:2px solid var(--mgray)}
+table td{padding:5px 8px;border-bottom:1px solid #eee}
+table tr:nth-child(even) td{background:#fafbfc}
+.badge-status{display:inline-block;padding:2px 6px;border-radius:2px;font-size:8px;font-weight:700;color:#fff}
+
+/* Bar chart */
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:160px;padding:0 8px}
+.bar-col{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+.bar-col .bar{width:100%;border-radius:2px 2px 0 0;transition:.3s}
+.bar-col .bval{font-size:10px;font-weight:700}
+.bar-col .blbl{font-size:8px;color:var(--xgray);text-align:center}
+.bar-col .bpct{font-size:8px;color:var(--green);font-style:italic}
+
+/* H-bar */
+.hbar-row{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.hbar-row .hl{font-size:9px;color:var(--dgray);min-width:150px}
+.hbar-row .hb{height:14px;border-radius:1px;transition:.3s}
+.hbar-row .hv{font-size:9px;font-weight:700;color:var(--navy);min-width:40px;text-align:right}
+
+/* AIRe pillar card */
+.aire-card{flex:1;background:var(--lgray);border-radius:3px;overflow:hidden;padding:12px}
+.aire-card h3{font-size:13px;font-weight:700;margin-bottom:4px}
+.aire-card .dim{font-size:8px;color:var(--xgray);font-weight:700;letter-spacing:1px;margin-bottom:8px}
+.aire-sub{margin-bottom:10px}
+.aire-sub .status-pill{display:inline-block;padding:2px 7px;border-radius:2px;font-size:8px;font-weight:700;color:#fff;margin-bottom:4px}
+.aire-sub h4{font-size:10px;font-weight:700;color:var(--navy);margin-bottom:3px}
+.aire-sub p{font-size:9px;color:var(--dgray);line-height:1.4}
+.aire-action{border-top:1px solid #ccc;padding-top:8px;margin-top:8px}
+.aire-action .lbl{font-size:8px;font-weight:700;letter-spacing:1px;margin-bottom:4px}
+.aire-action p{font-size:9px;color:var(--dgray);line-height:1.4}
+
+/* Score bar */
+.score-bar-wrap{display:flex;align-items:center;gap:8px;margin-top:4px}
+.score-bar-track{flex:1;height:10px;background:#e0e4ea;border-radius:5px;overflow:hidden}
+.score-bar-fill{height:100%;border-radius:5px;transition:.6s}
+.score-val{font-size:11px;font-weight:700;min-width:36px}
+
+/* Priority grid */
+.priority-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pri-card{background:var(--lgray);border-radius:3px;overflow:hidden;padding:12px 12px 10px;position:relative}
+.pri-card .num{font-size:28px;font-weight:700;line-height:1}
+.pri-card h3{font-size:12px;font-weight:700;color:var(--navy);margin:4px 0 2px}
+.pri-card .target{font-size:8px;font-style:italic;margin-bottom:8px}
+.pri-card ul{list-style:none;font-size:9px;color:var(--dgray)}
+.pri-card ul li::before{content:"▸  "}
+.pri-card ul li{margin-bottom:3px}
+.pri-card .aire-tag{font-size:7px;font-weight:700;color:#fff;padding:2px 6px;border-radius:2px;margin-top:8px;display:inline-block}
+
+/* Discussion slide */
+.disc-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;flex:1}
+.disc-card{background:rgba(40,68,112,0.8);border-radius:4px;padding:14px;overflow:hidden}
+.disc-card .dh{font-size:11px;font-weight:700;margin-bottom:8px}
+.disc-card .dt{font-size:9px;color:#c8d4e8;line-height:1.5}
+
+/* Responsive font scaling */
+@media (max-width:1200px){
+  .kpi-card .val{font-size:20px}
+  .slide-title h2{font-size:16px}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="deck">
+
+<!-- SLIDE 1: COVER -->
+<div class="slide active" style="flex-direction:row">
+  <div style="width:42%;background:var(--navy);display:flex;flex-direction:column;justify-content:space-between;padding:32px 28px">
+    <div>
+      <div style="font-size:9px;font-weight:700;color:var(--gold);letter-spacing:2px;margin-bottom:12px">L&T TECHNOLOGY SERVICES</div>
+      <div style="font-size:28px;font-weight:700;color:#fff;line-height:1.2;margin-bottom:14px">The Recognition<br>Story at LTTS</div>
+      <div style="font-size:11px;color:#aabbd0;font-style:italic;margin-bottom:8px">FY 2025-26 &nbsp;Annual R&R Review</div>
+      <div style="font-size:9px;color:#7890b0;line-height:1.6">AIRe-led insights &nbsp;•&nbsp; Benchmark analysis<br>Monetary &amp; Non-Monetary &nbsp;•&nbsp; Platform Engagement</div>
+    </div>
+    <div style="font-size:7px;font-weight:700;color:#607080;letter-spacing:1px">PREPARED BY VANTAGE CIRCLE &nbsp;•&nbsp; Powered by the AIRe Framework</div>
+  </div>
+  <div style="width:4px;background:var(--gold)"></div>
+  <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:0;padding:28px 24px;gap:12px">
+    <div style="background:var(--lgray);border-radius:4px;padding:16px;border-top:5px solid var(--teal)">
+      <div style="font-size:32px;font-weight:700;color:var(--teal)">85,420</div>
+      <div style="font-size:9px;font-weight:700;color:var(--dgray);margin-top:6px">Non-Monetary Appreciations</div>
+      <div style="font-size:9px;color:var(--xgray);font-style:italic">+45% YoY</div>
+    </div>
+    <div style="background:var(--lgray);border-radius:4px;padding:16px;border-top:5px solid var(--blue)">
+      <div style="font-size:32px;font-weight:700;color:var(--blue)">9,527</div>
+      <div style="font-size:9px;font-weight:700;color:var(--dgray);margin-top:6px">Monetary Awards Approved</div>
+      <div style="font-size:9px;color:var(--xgray);font-style:italic">₹1.96 Cr total value</div>
+    </div>
+    <div style="background:var(--lgray);border-radius:4px;padding:16px;border-top:5px solid var(--orange)">
+      <div style="font-size:28px;font-weight:700;color:var(--orange)">3,69,473</div>
+      <div style="font-size:9px;font-weight:700;color:var(--dgray);margin-top:6px">Platform Footfalls (ROAR)</div>
+      <div style="font-size:9px;color:var(--xgray);font-style:italic">+122.9% YoY</div>
+    </div>
+    <div style="background:var(--lgray);border-radius:4px;padding:16px;border-top:5px solid var(--navy)">
+      <div style="font-size:32px;font-weight:700;color:var(--navy)">27</div>
+      <div style="font-size:9px;font-weight:700;color:var(--dgray);margin-top:6px">Countries — Global Reach</div>
+      <div style="font-size:9px;color:var(--xgray);font-style:italic">Non-Monetary</div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 2: MARKET REALITY -->
+<div class="slide">
+  <div class="sec-label" style="background:var(--navy)">CONTEXT &nbsp;•&nbsp; WHY RECOGNITION EXCELLENCE IS A BUSINESS IMPERATIVE NOW</div>
+  <div class="slide-title"><h2>The Market Reality</h2><p>The numbers leadership needs to see — global research + LTTS implications</p></div>
+  <div class="content" style="display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:10px">
+    <div style="background:var(--lgray);border-top:5px solid var(--blue);border-radius:3px;padding:14px">
+      <div style="font-size:34px;font-weight:700;color:var(--blue)">20%</div>
+      <div style="font-size:9px;font-weight:700;color:var(--navy);margin:5px 0 4px">Global employee engagement (Gallup 2025)</div>
+      <div style="font-size:9px;color:var(--xgray);line-height:1.4">The lowest level since 2020. Disengagement costs $10T in lost productivity annually.</div>
+    </div>
+    <div style="background:var(--lgray);border-top:5px solid var(--red);border-radius:3px;padding:14px">
+      <div style="font-size:34px;font-weight:700;color:var(--red)">22%</div>
+      <div style="font-size:9px;font-weight:700;color:var(--navy);margin:5px 0 4px">Manager engagement (↓ from 27%)</div>
+      <div style="font-size:9px;color:var(--xgray);line-height:1.4">The manager layer is the single biggest limiting factor in recognition reach.</div>
+    </div>
+    <div style="background:var(--lgray);border-top:5px solid var(--teal);border-radius:3px;padding:14px">
+      <div style="font-size:34px;font-weight:700;color:var(--teal)">64%</div>
+      <div style="font-size:9px;font-weight:700;color:var(--navy);margin:5px 0 4px">Want more MEANINGFUL recognition</div>
+      <div style="font-size:9px;color:var(--xgray);line-height:1.4">Not more frequent — more specific, personal, and values-linked. (Achievers, 2022)</div>
+    </div>
+    <div style="background:var(--lgray);border-top:5px solid var(--orange);border-radius:3px;padding:14px">
+      <div style="font-size:34px;font-weight:700;color:var(--orange)">45%</div>
+      <div style="font-size:9px;font-weight:700;color:var(--navy);margin:5px 0 4px">Employees say their R&R program is stale</div>
+      <div style="font-size:9px;color:var(--xgray);line-height:1.4">Disconnected from what matters at their organization. (OC Tanner, 2021)</div>
+    </div>
+    <div style="background:var(--lgray);border-top:5px solid var(--green);border-radius:3px;padding:14px">
+      <div style="font-size:34px;font-weight:700;color:var(--green)">3×</div>
+      <div style="font-size:9px;font-weight:700;color:var(--navy);margin:5px 0 4px">More connected to culture</div>
+      <div style="font-size:9px;color:var(--xgray);line-height:1.4">When life events and work milestones are recognized. (Gallup-Workhuman, 2022)</div>
+    </div>
+    <div style="background:var(--lgray);border-top:5px solid var(--navy);border-radius:3px;padding:14px">
+      <div style="font-size:34px;font-weight:700;color:var(--navy)">44%</div>
+      <div style="font-size:9px;font-weight:700;color:var(--navy);margin:5px 0 4px">Indian companies with no structured R&R</div>
+      <div style="font-size:9px;color:var(--xgray);line-height:1.4">LTTS operates a fully platform-enabled multi-programme ecosystem — a competitive advantage.</div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3: AT A GLANCE -->
+<div class="slide">
+  <div class="sec-label" style="background:var(--navy)">AT A GLANCE &nbsp;•&nbsp; FY 2025-26 EXECUTIVE SUMMARY</div>
+  <div class="slide-title"><h2>Four Numbers That Define FY 2025-26</h2></div>
+  <div class="content" style="flex-direction:column;gap:10px">
+    <div class="kpi-row">
+      <div class="kpi-card"><div class="accent" style="background:var(--teal)"></div><div class="body"><div class="val" style="color:var(--teal)">85,420</div><div class="lbl">Peer Appreciations Sent</div><div class="sub">+45% YoY</div></div></div>
+      <div class="kpi-card"><div class="accent" style="background:var(--blue)"></div><div class="body"><div class="val" style="color:var(--blue)">9,527</div><div class="lbl">Monetary Awards Approved</div><div class="sub">₹1.96 Cr value</div></div></div>
+      <div class="kpi-card"><div class="accent" style="background:var(--orange)"></div><div class="body"><div class="val" style="color:var(--orange)">3,69,473</div><div class="lbl">Platform Footfalls</div><div class="sub">+123% YoY</div></div></div>
+      <div class="kpi-card"><div class="accent" style="background:var(--navy)"></div><div class="body"><div class="val" style="color:var(--navy)">27</div><div class="lbl">Countries — Global Reach</div><div class="sub">Non-Monetary</div></div></div>
+    </div>
+    <div class="wdtus" style="flex:1">
+      <h4>WHAT THE DATA TELLS US</h4>
+      <div class="wdtus-row"><div class="hdr">Non-Monetary Surge</div><div class="txt">85,420 peer appreciations — +45% YoY, the fastest growth in 4 years. Q2 (Jul-Sep) alone drove 45% of annual volume (38,515 appreciations). Culture of peer recognition is accelerating.</div></div>
+      <div class="wdtus-row"><div class="hdr">Monetary Normalization</div><div class="txt">9,527 awards totalling ₹1.96 Cr — planned step-down from FY24-25's ₹3.53 Cr peak. Average ₹2,059 per award; median ₹500 (SPOT awards at 52% of all awards drive this). Q4 was the strongest quarter by spend.</div></div>
+      <div class="wdtus-row"><div class="hdr">Platform Momentum</div><div class="txt">Footfalls more than doubled to 3,69,473 (+122.9%). Standing Ovation milestones grew +130.8% (997 employees recognized). Celebrating Families up +83.2% (1,251 life moments).</div></div>
+      <div class="wdtus-row"><div class="hdr">The One Gap</div><div class="txt">Cross-department appreciation rate is only 10.5% vs the 25–30% global benchmark for high-performing programs. This is LTTS's single biggest growth lever for FY 2026-27.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 4: NON-MONETARY GROWTH -->
+<div class="slide">
+  <div class="sec-label" style="background:var(--teal)">NON-MONETARY &nbsp;•&nbsp; FOUR-YEAR GROWTH STORY</div>
+  <div class="slide-title"><h2>Appreciation is Accelerating — Fastest Growth in 4 Years</h2><p>Year-on-Year peer appreciation volume  |  FY 2022-23 to FY 2025-26</p></div>
+  <div class="content">
+    <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+      <div class="bar-chart" style="height:200px;align-items:flex-end">
+        <div class="bar-col"><div style="color:var(--xgray);font-size:10px;font-weight:700">16K</div><div class="bar" style="background:var(--mgray);height:33%"></div><div class="blbl">FY22-23</div></div>
+        <div class="bar-col"><div style="color:var(--xgray);font-size:10px;font-weight:700">49K</div><div class="bar" style="background:var(--mgray);height:54%"></div><div class="blbl">FY23-24</div></div>
+        <div class="bar-col"><div style="color:var(--blue);font-size:10px;font-weight:700">59K</div><div class="bar" style="background:var(--blue);height:65%"></div><div class="blbl">FY24-25</div></div>
+        <div class="bar-col"><div style="color:var(--teal);font-size:11px;font-weight:700">85K</div><div class="bar" style="background:var(--teal);height:94%"></div><div class="blbl" style="color:var(--teal);font-weight:700">FY25-26</div></div>
+      </div>
+      <div style="display:flex;gap:8px;font-size:9px;padding:0 8px">
+        <span style="color:var(--mgray);font-weight:700">FY22→23: Base</span>
+        <span style="color:var(--green);font-weight:700">FY23→24: +210%</span>
+        <span style="color:var(--green);font-weight:700">FY24→25: +20%</span>
+        <span style="color:var(--teal);font-weight:700">FY25→26: +45%</span>
+      </div>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+      <div class="ins-box" style="border-color:var(--teal)"><h4 style="color:var(--teal)">Q2 Dominates</h4><p>Q2 (Jul-Sep) accounts for 38,515 appreciations — 45% of full-year volume. Q3 and Q4 show steady cadence. Q1 at only 11.6% is the activation opportunity.</p></div>
+      <div class="ins-box" style="border-color:var(--gold)"><h4 style="color:var(--gold)">Cross-Dept Signal</h4><p>8,972 cross-department appreciations at 10.5% rate. Global benchmark for high-performing programs: 25–30%. This is LTTS's #1 growth lever.</p></div>
+      <div class="ins-box" style="border-color:var(--navy)"><h4 style="color:var(--navy)">Global Footprint</h4><p>27 countries receiving appreciations. India 96.1%, US 2.2%, Germany 0.6%. India–US corridor: 1,426 mutual appreciations. Cross-border culture is forming.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 5: BADGE INTELLIGENCE -->
+<div class="slide">
+  <div class="sec-label" style="background:var(--teal)">NON-MONETARY &nbsp;•&nbsp; BADGE INTELLIGENCE</div>
+  <div class="slide-title"><h2>Culture in Action — What Employees Choose to Recognise</h2><p>Top 10 badges by volume  |  FY 2025-26  |  Teal = values-linked badge</p></div>
+  <div class="content">
+    <div style="flex:1;display:flex;flex-direction:column;gap:4px">
+      <div style="font-size:8px;font-weight:700;color:var(--xgray);margin-bottom:4px">TOP 10 BADGES BY VOLUME</div>
+      <div class="hbar-row"><div class="hl">I Appreciate</div><div class="hb" style="background:var(--blue);width:96%"></div><div class="hv">7,848</div></div>
+      <div class="hbar-row"><div class="hl">Great Team Player</div><div class="hb" style="background:var(--blue);width:85%"></div><div class="hv">6,978</div></div>
+      <div class="hbar-row"><div class="hl">Thank You</div><div class="hb" style="background:var(--blue);width:68%"></div><div class="hv">5,554</div></div>
+      <div class="hbar-row"><div class="hl">Great Job</div><div class="hb" style="background:var(--blue);width:61%"></div><div class="hv">4,987</div></div>
+      <div class="hbar-row"><div class="hl">Going The Extra Mile</div><div class="hb" style="background:var(--blue);width:60%"></div><div class="hv">4,961</div></div>
+      <div class="hbar-row"><div class="hl" style="color:var(--teal);font-weight:600">Results w/ Accountability ★</div><div class="hb" style="background:var(--teal);width:51%"></div><div class="hv" style="color:var(--teal)">4,196</div></div>
+      <div class="hbar-row"><div class="hl" style="color:var(--teal);font-weight:600">Being Purposeful ★</div><div class="hb" style="background:var(--teal);width:51%"></div><div class="hv" style="color:var(--teal)">4,152</div></div>
+      <div class="hbar-row"><div class="hl" style="color:var(--teal);font-weight:600">A Culture of Learning ★</div><div class="hb" style="background:var(--teal);width:44%"></div><div class="hv" style="color:var(--teal)">3,605</div></div>
+      <div class="hbar-row"><div class="hl">Terrific Teammate</div><div class="hb" style="background:var(--mgray);width:31%"></div><div class="hv">2,531</div></div>
+      <div class="hbar-row"><div class="hl" style="color:var(--teal);font-weight:600">The A-Team ★</div><div class="hb" style="background:var(--teal);width:30%"></div><div class="hv" style="color:var(--teal)">2,454</div></div>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+      <div class="ins-box" style="border-color:var(--teal)"><h4 style="color:var(--teal)">4 of top 10 badges are values-linked</h4><p>Being Purposeful, Results w/ Accountability, A Culture of Learning and The A-Team signal that employees consciously reinforce LTTS values through recognition.</p></div>
+      <div class="ins-box" style="border-color:var(--orange)"><h4 style="color:var(--orange)">Plant Engineering — 42.3% of all appreciations</h4><p>36,110 appreciations sent from Plant Engineering alone. Transportation (7.5%) and Integrated Asset Mgmt (14.7%) follow. Other BUs are under-leveraging the peer recognition lever.</p></div>
+      <div class="ins-box" style="border-color:var(--blue)"><h4 style="color:var(--blue)">India–US Corridor: 1,426 mutual appreciations</h4><p>India → US: 1,027  |  US → India: 399. Germany–India: 421. France–India: 133+. Cross-border recognition culture is actively forming.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 6: 10.5% GAP -->
+<div class="slide">
+  <div class="sec-label" style="background:var(--teal)">NON-MONETARY &nbsp;•&nbsp; THE SINGLE BIGGEST GROWTH LEVER</div>
+  <div class="slide-title"><h2>The 10.5% Gap — Cross-Department Recognition Is LTTS's #1 Opportunity</h2><p>Global benchmark for high-performing R&R programs: 25–30% cross-BU appreciation rate</p></div>
+  <div class="content" style="flex-direction:column;gap:10px">
+    <div style="display:flex;gap:12px">
+      <div style="background:var(--lgray);border-top:5px solid var(--orange);border-radius:3px;padding:14px;flex:0 0 200px">
+        <div style="font-size:46px;font-weight:700;color:var(--orange)">10.5%</div>
+        <div style="font-size:9px;font-weight:700;color:var(--dgray)">LTTS Cross-Department Rate</div>
+        <div style="font-size:8px;color:var(--xgray);margin-top:4px">8,972 of 85,420 crossed BU boundaries</div>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:8px;justify-content:center">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="font-size:9px;font-weight:700;color:var(--orange);min-width:110px">LTTS Today</div>
+          <div style="flex:1;background:#eee;border-radius:3px;overflow:hidden;height:18px"><div style="width:35%;height:100%;background:var(--orange);border-radius:3px"></div></div>
+          <div style="font-size:9px;font-weight:700;color:var(--orange)">10.5%</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="font-size:9px;font-weight:700;color:var(--blue);min-width:110px">FY26-27 Target</div>
+          <div style="flex:1;background:#eee;border-radius:3px;overflow:hidden;height:18px"><div style="width:60%;height:100%;background:var(--blue);border-radius:3px"></div></div>
+          <div style="font-size:9px;font-weight:700;color:var(--blue)">18%</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="font-size:9px;font-weight:700;color:var(--green);min-width:110px">Global Best Practice</div>
+          <div style="flex:1;background:#eee;border-radius:3px;overflow:hidden;height:18px"><div style="width:90%;height:100%;background:var(--green);border-radius:3px"></div></div>
+          <div style="font-size:9px;font-weight:700;color:var(--green)">25–30%</div>
+        </div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;flex:1">
+      <div style="background:var(--lgray);border-left:4px solid var(--orange);padding:10px">
+        <div style="font-size:10px;font-weight:700;color:var(--orange);margin-bottom:6px">Why It Matters</div>
+        <ul style="font-size:9px;color:var(--dgray);list-style:none;line-height:1.7">
+          <li>▸ Peer silos reduce collaboration signals</li>
+          <li>▸ Cross-BU recognition = culture integration</li>
+          <li>▸ AIRe benchmark: 25-30% for top programs</li>
+          <li>▸ LTTS at 10.5% = significant headroom</li>
+        </ul>
+      </div>
+      <div style="background:var(--lgray);border-left:4px solid var(--blue);padding:10px">
+        <div style="font-size:10px;font-weight:700;color:var(--blue);margin-bottom:6px">Root Cause</div>
+        <ul style="font-size:9px;color:var(--dgray);list-style:none;line-height:1.7">
+          <li>▸ Plant Engg: 42.3% volume concentration</li>
+          <li>▸ Most BUs use recognition within-team only</li>
+          <li>▸ No Cross-BU Champions mechanism</li>
+          <li>▸ International corridor exists but small</li>
+        </ul>
+      </div>
+      <div style="background:var(--lgray);border-left:4px solid var(--green);padding:10px">
+        <div style="font-size:10px;font-weight:700;color:var(--green);margin-bottom:6px">FY26-27 Actions</div>
+        <ul style="font-size:9px;color:var(--dgray);list-style:none;line-height:1.7">
+          <li>▸ Launch Cross-BU Appreciation campaigns</li>
+          <li>▸ Cross-dept leaderboards on ROAR</li>
+          <li>▸ Feature inter-BU stories in town halls</li>
+          <li>▸ BU-level targets with QBR tracking</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 7: 5-YEAR MONETARY -->
+<div class="slide">
+  <div class="sec-label" style="background:var(--navy)">MONETARY &nbsp;•&nbsp; FIVE-YEAR PERFORMANCE</div>
+  <div class="slide-title"><h2>Five Years of Recognition Investment</h2><p>FY 2021-22 to FY 2025-26  |  Approved awards only  |  All values in INR</p></div>
+  <div class="content" style="flex-direction:column;gap:10px">
+    <div style="display:flex;gap:8px;flex:1">
+      <div style="flex:1;background:#E8F0F8;border-top:4px solid var(--blue);border-radius:3px;padding:12px">
+        <div style="font-size:9px;font-weight:700;color:var(--blue)">FY 2021-22</div>
+        <div style="font-size:22px;font-weight:700;color:var(--blue)">539</div>
+        <div style="font-size:8px;color:var(--xgray)">awards</div>
+        <div style="font-size:16px;font-weight:700;color:var(--blue);margin-top:4px">₹7.1L</div>
+        <div style="font-size:8px;color:var(--xgray)">Programme start</div>
+      </div>
+      <div style="flex:1;background:#E8F0F8;border-top:4px solid var(--blue);border-radius:3px;padding:12px">
+        <div style="font-size:9px;font-weight:700;color:var(--blue)">FY 2022-23</div>
+        <div style="font-size:22px;font-weight:700;color:var(--blue)">6,798</div>
+        <div style="font-size:8px;color:var(--xgray)">awards</div>
+        <div style="font-size:16px;font-weight:700;color:var(--blue);margin-top:4px">₹1.58Cr</div>
+        <div style="font-size:8px;color:var(--green);font-weight:700">↑ 1,161%</div>
+      </div>
+      <div style="flex:1;background:#E8F0F8;border-top:4px solid var(--blue);border-radius:3px;padding:12px">
+        <div style="font-size:9px;font-weight:700;color:var(--blue)">FY 2023-24</div>
+        <div style="font-size:22px;font-weight:700;color:var(--blue)">8,437</div>
+        <div style="font-size:8px;color:var(--xgray)">awards</div>
+        <div style="font-size:16px;font-weight:700;color:var(--blue);margin-top:4px">₹1.65Cr</div>
+        <div style="font-size:8px;color:var(--green);font-weight:700">↑ 24%</div>
+      </div>
+      <div style="flex:1;background:#E8F0F8;border-top:4px solid var(--red);border-radius:3px;padding:12px">
+        <div style="font-size:9px;font-weight:700;color:var(--red)">FY 2024-25 ← Peak</div>
+        <div style="font-size:22px;font-weight:700;color:var(--red)">11,351</div>
+        <div style="font-size:8px;color:var(--xgray)">awards</div>
+        <div style="font-size:16px;font-weight:700;color:var(--red);margin-top:4px">₹3.53Cr</div>
+        <div style="font-size:8px;color:var(--green);font-weight:700">↑ 35%</div>
+      </div>
+      <div style="flex:1;background:#CCDDeE;border-top:4px solid var(--navy);border-radius:3px;padding:12px">
+        <div style="font-size:9px;font-weight:700;color:var(--navy)">FY 2025-26</div>
+        <div style="font-size:22px;font-weight:700;color:var(--navy)">9,527</div>
+        <div style="font-size:8px;color:var(--xgray)">awards</div>
+        <div style="font-size:16px;font-weight:700;color:var(--gold);margin-top:4px">₹1.96Cr</div>
+        <div style="font-size:8px;color:var(--red);font-weight:700">▼ 16% — planned</div>
+      </div>
+    </div>
+    <div class="stat-strip">
+      <div class="stat-item"><div class="sv">₹2,059</div><div class="sl">Avg award value (INR)</div></div>
+      <div class="stat-item"><div class="sv">₹500</div><div class="sl">Median award (SPOT drives this)</div></div>
+      <div class="stat-item"><div class="sv">Q4</div><div class="sl">Strongest quarter by spend (₹52.3L)</div></div>
+      <div class="stat-item"><div class="sv">Q3</div><div class="sl">Strongest quarter by volume (2,469)</div></div>
+      <div class="stat-item"><div class="sv">18</div><div class="sl">Countries covered</div></div>
+      <div class="stat-item"><div class="sv">42</div><div class="sl">Departments covered</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 8: AWARD MIX -->
+<div class="slide">
+  <div class="sec-label" style="background:var(--navy)">MONETARY &nbsp;•&nbsp; AWARD MIX & DEPARTMENT FOOTPRINT</div>
+  <div class="slide-title"><h2>Count vs Value — Where the Recognition Budget Actually Goes</h2><p>FY 2025-26  |  14 award types  |  42 departments</p></div>
+  <div class="content">
+    <div style="flex:1">
+      <table>
+        <thead><tr><th>Award Type</th><th style="text-align:right">Count</th><th style="text-align:right">Value</th><th style="text-align:right">% Value</th></tr></thead>
+        <tbody>
+          <tr><td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--blue);margin-right:6px"></span>SPOT Award</td><td style="text-align:right;font-weight:700">4,927</td><td style="text-align:right">₹28.4L</td><td style="text-align:right">14.5%</td></tr>
+          <tr><td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--teal);margin-right:6px"></span>Star of the Month</td><td style="text-align:right;font-weight:700">2,498</td><td style="text-align:right">₹77.5L</td><td style="text-align:right;color:var(--teal);font-weight:700">39.5%</td></tr>
+          <tr><td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px"></span>Bundle of Joy</td><td style="text-align:right;font-weight:700">821</td><td style="text-align:right">₹43.4L</td><td style="text-align:right">22.1%</td></tr>
+          <tr><td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--orange);margin-right:6px"></span>I Do</td><td style="text-align:right;font-weight:700">444</td><td style="text-align:right">₹23.1L</td><td style="text-align:right">11.8%</td></tr>
+          <tr><td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--navy);margin-right:6px"></span>People Champion</td><td style="text-align:right;font-weight:700">156</td><td style="text-align:right">₹8.5L</td><td style="text-align:right">4.3%</td></tr>
+          <tr><td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--blue);margin-right:6px"></span>Zeal Star</td><td style="text-align:right;font-weight:700">400</td><td style="text-align:right">₹6.6L</td><td style="text-align:right">3.4%</td></tr>
+          <tr><td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--teal);margin-right:6px"></span>Star of the Quarter</td><td style="text-align:right;font-weight:700">140</td><td style="text-align:right">₹4.3L</td><td style="text-align:right">2.2%</td></tr>
+          <tr><td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px"></span>Together Forever</td><td style="text-align:right;font-weight:700">91</td><td style="text-align:right">₹3.2L</td><td style="text-align:right">1.7%</td></tr>
+        </tbody>
+      </table>
+      <div class="ins-box" style="border-color:var(--gold);margin-top:10px">
+        <h4 style="color:var(--navy)">The Count vs Value Paradox — By Design</h4>
+        <p>SPOT Award: 51.7% of all awards but only 14.5% of spend. Star of Month: 26% of awards but drives 39.5% of spend. This balance — frequent low-value + selective high-value — mirrors best-practice AIRe program design.</p>
+      </div>
+    </div>
+    <div style="flex:1">
+      <div style="font-size:8px;font-weight:700;color:var(--xgray);margin-bottom:8px">TOP DEPARTMENTS BY AWARD VALUE</div>
+      <div class="hbar-row"><div class="hl">Transportation</div><div class="hb" style="background:var(--navy);width:96%"></div><div class="hv">₹33.4L</div></div>
+      <div class="hbar-row"><div class="hl">Digital Mfg Services</div><div class="hb" style="background:var(--navy);width:83%"></div><div class="hv">₹28.8L</div></div>
+      <div class="hbar-row"><div class="hl">Embedded Engg & V&V</div><div class="hb" style="background:var(--navy);width:79%"></div><div class="hv">₹27.5L</div></div>
+      <div class="hbar-row"><div class="hl">Plant Engineering</div><div class="hb" style="background:var(--navy);width:60%"></div><div class="hv">₹21.0L</div></div>
+      <div class="hbar-row"><div class="hl">Industrial Products</div><div class="hb" style="background:var(--navy);width:60%"></div><div class="hv">₹20.8L</div></div>
+      <div class="hbar-row"><div class="hl">Digital Products & Svc</div><div class="hb" style="background:var(--navy);width:42%"></div><div class="hv">₹14.5L</div></div>
+      <div class="hbar-row"><div class="hl">Integrated Asset Mgmt</div><div class="hb" style="background:var(--navy);width:32%"></div><div class="hv">₹11.3L</div></div>
+      <div class="hbar-row"><div class="hl">Media & Technology</div><div class="hb" style="background:var(--navy);width:29%"></div><div class="hv">₹10.2L</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 9: PLATFORM ENGAGEMENT -->
+<div class="slide">
+  <div class="sec-label" style="background:var(--orange)">PLATFORM ENGAGEMENT &nbsp;•&nbsp; ROAR LOGIN ANALYSIS</div>
+  <div class="slide-title"><h2>Platform Footfalls More Than Doubled — 2.2× Growth</h2><p>FY 2024-25 vs FY 2025-26  |  Target FY 2026-27</p></div>
+  <div class="content">
+    <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+      <div style="background:var(--lgray);border-top:5px solid var(--orange);border-radius:3px;padding:12px">
+        <div style="font-size:36px;font-weight:700;color:var(--orange)">3,69,473</div>
+        <div style="font-size:9px;font-weight:700;color:var(--dgray);margin-top:4px">Total Platform Footfalls — FY 2025-26</div>
+        <div style="font-size:8px;color:var(--xgray);font-style:italic;margin-top:2px">vs 1,65,731 in FY24-25  |  +122.9% YoY  |  FY26-27 Target: 6,29,935</div>
+      </div>
+      <table>
+        <thead><tr><th>Programme</th><th>FY24-25</th><th>FY25-26</th><th>Change</th></tr></thead>
+        <tbody>
+          <tr><td>Non-Monetary Appreciations</td><td>58,925</td><td>85,420</td><td style="color:var(--green);font-weight:700">+44.9%</td></tr>
+          <tr><td>Monetary Awards</td><td>6,681</td><td>7,541</td><td style="color:var(--green);font-weight:700">+12.9%</td></tr>
+          <tr><td>Celebrating Families</td><td>683</td><td>1,251</td><td style="color:var(--green);font-weight:700">+83.2%</td></tr>
+          <tr><td>Standing Ovation</td><td>432</td><td>997</td><td style="color:var(--green);font-weight:700">+130.8%</td></tr>
+          <tr><td>Other Awards</td><td>611</td><td>928</td><td style="color:var(--green);font-weight:700">+51.9%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+      <div class="ins-box" style="border-color:var(--teal)"><h4 style="color:var(--teal)">Standing Ovation +130.8%</h4><p>997 long-service milestones vs 432 in FY24-25. 5-year: 659 (+140.5%)  |  15-year: 76 (+533%). Growing milestone awareness is strengthening retention signals.</p></div>
+      <div class="ins-box" style="border-color:var(--orange)"><h4 style="color:var(--orange)">Celebrating Families +83.2%</h4><p>1,251 family moments — Marriage (474), Childbirth (686), Together Forever (91). AIRe research: life event recognition makes employees 3× more likely to feel connected to culture.</p></div>
+      <div class="ins-box" style="border-color:var(--blue)"><h4 style="color:var(--blue)">Manager Activation +4.4%</h4><p>2,754 managers nominated at least one monetary award — up from 2,639. +468% growth in nominating managers since FY22-23 (from 485). Significant headroom remains.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 10: QUARTERLY CADENCE -->
+<div class="slide">
+  <div class="sec-label" style="background:var(--teal)">NON-MONETARY &nbsp;•&nbsp; QUARTERLY CADENCE & SEASONAL PATTERNS</div>
+  <div class="slide-title"><h2>Q2 is the Engine — Quarterly Cadence Reveals Activation Opportunities</h2><p>FY 2025-26 quarterly distribution  |  Implications for campaign planning</p></div>
+  <div class="content">
+    <div style="flex:1;display:flex;flex-direction:column;gap:10px">
+      <div class="bar-chart" style="height:180px">
+        <div class="bar-col"><div class="bpct">11.6%</div><div class="bval" style="color:var(--xgray)">10K</div><div class="bar" style="background:var(--mgray);height:26%"></div><div class="blbl">Q1 Apr-Jun</div></div>
+        <div class="bar-col"><div class="bpct" style="color:var(--teal)">45.1%</div><div class="bval" style="color:var(--teal)">39K</div><div class="bar" style="background:var(--teal);height:100%"></div><div class="blbl" style="color:var(--teal);font-weight:700">Q2 Jul-Sep</div></div>
+        <div class="bar-col"><div class="bpct">26.7%</div><div class="bval" style="color:var(--blue)">23K</div><div class="bar" style="background:var(--blue);height:59%"></div><div class="blbl">Q3 Oct-Dec</div></div>
+        <div class="bar-col"><div class="bpct">16.5%</div><div class="bval" style="color:var(--navy)">14K</div><div class="bar" style="background:var(--navy);height:37%"></div><div class="blbl">Q4 Jan-Mar</div></div>
+      </div>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+      <div class="ins-box" style="border-color:var(--teal)"><h4 style="color:var(--teal)">Q2 Spike — 45% of Annual Volume</h4><p>38,515 appreciations in Q2 alone. Likely linked to performance cycles and campaigns. 3.9× higher than Q1 — sharp seasonal inflection. Design campaigns to sustain Q3/Q4 momentum.</p></div>
+      <div class="ins-box" style="border-color:var(--navy)"><h4 style="color:var(--navy)">Q1 is Underweight at 11.6%</h4><p>9,951 appreciations — well below cadence. New FY start = recognition fatigue gap. Opportunity: launch FY with an activation campaign. Target: Q1 to 20%+ of annual volume.</p></div>
+      <div class="ins-box" style="border-color:var(--blue)"><h4 style="color:var(--blue)">Q3+Q4 Taper is Expected</h4><p>22,833 + 14,121 = steady post-peak cadence. Manager nudges can reduce Q4 dip. Monetary awards: Q4 is the strongest quarter by spend (₹52.3L).</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 11: AIRe INTRO -->
+<div class="slide">
+  <div class="sec-label" style="background:var(--navy)">AIRe FRAMEWORK &nbsp;•&nbsp; MEASURING WHAT MATTERS IN RECOGNITION</div>
+  <div class="slide-title"><h2>The AIRe Framework — Four Pillars of Recognition Effectiveness</h2><p>Vantage Circle's proprietary methodology  |  Benchmarked across 300 global programs  |  Global average score: 60%  |  Zone of Effectiveness: 81%+</p></div>
+  <div class="content" style="gap:10px">
+    <div class="aire-card" style="border-top:5px solid var(--teal)">
+      <h3 style="color:var(--teal)">A — Appreciation</h3>
+      <div class="dim">COVERAGE + FREQUENCY</div>
+      <p style="font-size:9px;color:var(--dgray);margin-bottom:8px">Acknowledging the inherent worth and value of employees. Covers what portion of the workforce is recognized and how often.</p>
+      <hr style="border-color:#ddd;margin-bottom:8px">
+      <div style="font-size:8px;font-weight:700;color:var(--teal);margin-bottom:4px">LTTS FY25-26</div>
+      <p style="font-size:9px;color:var(--dgray)">85,420 appreciations across 27 countries. Strong coverage. Frequency leader is Plant Engineering. Cross-BU coverage is the gap.</p>
+    </div>
+    <div class="aire-card" style="border-top:5px solid var(--blue)">
+      <h3 style="color:var(--blue)">I — Incentivization</h3>
+      <div class="dim">CLARITY + IMPETUS</div>
+      <p style="font-size:9px;color:var(--dgray);margin-bottom:8px">Making recognition attractive enough for employees to aspire to achieve it — both monetary value and social status.</p>
+      <hr style="border-color:#ddd;margin-bottom:8px">
+      <div style="font-size:8px;font-weight:700;color:var(--blue);margin-bottom:4px">LTTS FY25-26</div>
+      <p style="font-size:9px;color:var(--dgray)">SPOT Award (median ₹500) drives frequency. Star of Month (₹77.5L, 39.5% of spend) creates aspiration. Clarity of award criteria is a design strength.</p>
+    </div>
+    <div class="aire-card" style="border-top:5px solid var(--orange)">
+      <h3 style="color:var(--orange)">R — Reinforcement</h3>
+      <div class="dim">SPECIFICITY + ALIGNMENT</div>
+      <p style="font-size:9px;color:var(--dgray);margin-bottom:8px">Guiding employees towards desired behaviors through recognition. Are behaviors clearly defined and aligned to business objectives?</p>
+      <hr style="border-color:#ddd;margin-bottom:8px">
+      <div style="font-size:8px;font-weight:700;color:var(--orange);margin-bottom:4px">LTTS FY25-26</div>
+      <p style="font-size:9px;color:var(--dgray)">4 of 10 top badges are LTTS values-linked. Being Purposeful, Results w/ Accountability, A Culture of Learning, The A-Team — values alignment is live.</p>
+    </div>
+    <div class="aire-card" style="border-top:5px solid var(--purple)">
+      <h3 style="color:var(--purple)">e — eMotional Connect</h3>
+      <div class="dim">PERSONALIZATION + DELIVERY</div>
+      <p style="font-size:9px;color:var(--dgray);margin-bottom:8px">Attaching strong personal feelings to boost recognition power. eMotional Connect has a multiplier effect — the 'e' superscript in AIRe.</p>
+      <hr style="border-color:#ddd;margin-bottom:8px">
+      <div style="font-size:8px;font-weight:700;color:var(--purple);margin-bottom:4px">LTTS FY25-26</div>
+      <p style="font-size:9px;color:var(--dgray)">Celebrating Families +83.2% (life events = 3× culture connection per Gallup). Standing Ovation +130.8%. Message personalization is the enhancement opportunity.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 12: AIRe A + I -->
+<div class="slide">
+  <div class="sec-label" style="background:var(--navy)">AIRe DIAGNOSTIC &nbsp;•&nbsp; APPRECIATION & INCENTIVIZATION PILLARS</div>
+  <div class="slide-title"><h2>AIRe Pillar Analysis — Where LTTS Is Strong and Where to Invest</h2><p>Appreciation: Coverage + Frequency  |  Incentivization: Clarity + Impetus</p></div>
+  <div class="content" style="gap:14px">
+    <div style="flex:1;background:var(--lgray);border-top:5px solid var(--teal);border-radius:3px;padding:14px;display:flex;flex-direction:column;gap:10px">
+      <h3 style="color:var(--teal);font-size:14px">A — Appreciation</h3>
+      <div style="font-size:8px;font-weight:700;color:var(--xgray);letter-spacing:1px">COVERAGE + FREQUENCY</div>
+      <div style="background:#fff;border-radius:3px;padding:10px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span class="badge-status" style="background:var(--green)">STRONG</span><span style="font-size:10px;font-weight:700;color:var(--navy)">Coverage</span></div>
+        <p style="font-size:9px;color:var(--dgray)">85,420 appreciations across 42 BUs and 27 countries. Multiple programme types — peer badges, monetary awards, milestones, life events — ensure broad employee coverage.</p>
+      </div>
+      <div style="background:#fff;border-radius:3px;padding:10px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span class="badge-status" style="background:var(--orange)">IMPROVE</span><span style="font-size:10px;font-weight:700;color:var(--navy)">Frequency</span></div>
+        <p style="font-size:9px;color:var(--dgray)">Q2 drives 45% of volume — recognition is still seasonal, not a daily habit. Cross-BU coverage at 10.5% reveals frequency gaps across most BUs outside Plant Engineering.</p>
+      </div>
+      <div style="border-top:2px solid var(--teal);padding-top:10px;margin-top:auto">
+        <div style="font-size:8px;font-weight:700;color:var(--teal);letter-spacing:1px;margin-bottom:4px">RECOMMENDED ACTION</div>
+        <p style="font-size:9px;color:var(--dgray)">Reignite low-frequency BUs with targeted campaigns. Move Q1 from 11.6% → 20%+ of annual volume through an FY-start activation program.</p>
+      </div>
+    </div>
+    <div style="flex:1;background:var(--lgray);border-top:5px solid var(--blue);border-radius:3px;padding:14px;display:flex;flex-direction:column;gap:10px">
+      <h3 style="color:var(--blue);font-size:14px">I — Incentivization</h3>
+      <div style="font-size:8px;font-weight:700;color:var(--xgray);letter-spacing:1px">CLARITY + IMPETUS</div>
+      <div style="background:#fff;border-radius:3px;padding:10px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span class="badge-status" style="background:var(--green)">STRONG</span><span style="font-size:10px;font-weight:700;color:var(--navy)">Clarity</span></div>
+        <p style="font-size:9px;color:var(--dgray)">Award eligibility, value bands (SPOT ₹500–₹2K, Star of Month ₹2K–₹10K, People Champion ₹25K+) and nomination criteria are well-defined. Employees know what qualifies.</p>
+      </div>
+      <div style="background:#fff;border-radius:3px;padding:10px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span class="badge-status" style="background:var(--orange)">IMPROVE</span><span style="font-size:10px;font-weight:700;color:var(--navy)">Impetus</span></div>
+        <p style="font-size:9px;color:var(--dgray)">Median award value is ₹500 (SPOT Awards dominate at 52%). While frequency is good, aspiration level may be low. Gamification and social visibility boost Impetus without budget increases.</p>
+      </div>
+      <div style="border-top:2px solid var(--blue);padding-top:10px;margin-top:auto">
+        <div style="font-size:8px;font-weight:700;color:var(--blue);letter-spacing:1px;margin-bottom:4px">RECOMMENDED ACTION</div>
+        <p style="font-size:9px;color:var(--dgray)">Layer gamification and social status elevation. Profile Badges, Recognition Leaderboards, and 'Top Recogniser' spotlights in town halls create Impetus at zero incremental cost.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 13: AIRe R + e -->
+<div class="slide">
+  <div class="sec-label" style="background:var(--navy)">AIRe DIAGNOSTIC &nbsp;•&nbsp; REINFORCEMENT & eMOTIONAL CONNECT PILLARS</div>
+  <div class="slide-title"><h2>Values Alignment is Live — Emotional Connect is the Next Lever</h2><p>Reinforcement: Specificity + Alignment  |  eMotional Connect: Personalization + Delivery</p></div>
+  <div class="content" style="gap:14px">
+    <div style="flex:1;background:var(--lgray);border-top:5px solid var(--orange);border-radius:3px;padding:14px;display:flex;flex-direction:column;gap:10px">
+      <h3 style="color:var(--orange);font-size:14px">R — Reinforcement</h3>
+      <div style="font-size:8px;font-weight:700;color:var(--xgray);letter-spacing:1px">SPECIFICITY + ALIGNMENT</div>
+      <div style="background:#fff;border-radius:3px;padding:10px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span class="badge-status" style="background:var(--green)">STRONG</span><span style="font-size:10px;font-weight:700;color:var(--navy)">Specificity</span></div>
+        <p style="font-size:9px;color:var(--dgray)">Badges like 'Going The Extra Mile', 'Results with Accountability', 'Being Purposeful' are behavior-specific. Employees recognize specific actions — not just generic appreciation.</p>
+      </div>
+      <div style="background:#fff;border-radius:3px;padding:10px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span class="badge-status" style="background:var(--green)">STRONG</span><span style="font-size:10px;font-weight:700;color:var(--navy)">Alignment</span></div>
+        <p style="font-size:9px;color:var(--dgray)">4 of top 10 badges map to LTTS core values. Being Purposeful (4,152), A Culture of Learning (3,605), Results with Accountability (4,196), The A-Team (2,454).</p>
+      </div>
+      <div style="border-top:2px solid var(--orange);padding-top:10px;margin-top:auto">
+        <div style="font-size:8px;font-weight:700;color:var(--orange);letter-spacing:1px;margin-bottom:4px">RECOMMENDED ACTION</div>
+        <p style="font-size:9px;color:var(--dgray)">Analyze which LTTS values are under-leveraged in badge adoption. Add new badges for strategic priorities (Innovation, Digital, Sustainability) to steer cultural focus.</p>
+      </div>
+    </div>
+    <div style="flex:1;background:var(--lgray);border-top:5px solid var(--purple);border-radius:3px;padding:14px;display:flex;flex-direction:column;gap:10px">
+      <h3 style="color:var(--purple);font-size:14px">e — eMotional Connect</h3>
+      <div style="font-size:8px;font-weight:700;color:var(--xgray);letter-spacing:1px">PERSONALIZATION + DELIVERY</div>
+      <div style="background:#fff;border-radius:3px;padding:10px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span class="badge-status" style="background:var(--orange)">IMPROVE</span><span style="font-size:10px;font-weight:700;color:var(--navy)">Personalization</span></div>
+        <p style="font-size:9px;color:var(--dgray)">Generic message templates are common. AIRe: 64% of employees want recognition about something specific they did, about them as an individual, about the difference they made.</p>
+      </div>
+      <div style="background:#fff;border-radius:3px;padding:10px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span class="badge-status" style="background:var(--orange)">IMPROVE</span><span style="font-size:10px;font-weight:700;color:var(--navy)">Delivery</span></div>
+        <p style="font-size:9px;color:var(--dgray)">Celebrating Families (+83.2%) is LTTS's strongest emotional lever — but still only 1,251 employees. Social recognition (public feed, leaderboards) has the highest emotional impact per AIRe.</p>
+      </div>
+      <div style="border-top:2px solid var(--purple);padding-top:10px;margin-top:auto">
+        <div style="font-size:8px;font-weight:700;color:var(--purple);letter-spacing:1px;margin-bottom:4px">RECOMMENDED ACTION</div>
+        <p style="font-size:9px;color:var(--dgray)">Deploy AI-assisted Recognition Guide for message coaching. Feature top recognition stories in all-hands. Scale Celebrating Families — it produces the highest emotional ROI per Gallup research.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 14: AIRe SCORECARD -->
+<div class="slide">
+  <div class="sec-label" style="background:var(--navy)">AIRe SCORECARD &nbsp;•&nbsp; LTTS vs GLOBAL BENCHMARKS</div>
+  <div class="slide-title"><h2>Where LTTS Stands — Zone of Opportunity (~65%)</h2><p>Global AIRe benchmarks from 300 programs  |  AIRe Benchmarking Report 2022-23  |  Vantage Circle CoE estimate</p></div>
+  <div class="content" style="gap:14px">
+    <div style="flex:1;display:flex;flex-direction:column;gap:10px">
+      <div style="font-size:8px;font-weight:700;color:var(--xgray);letter-spacing:1px">AIRe SCORE ZONES</div>
+      <div style="display:flex;height:32px;border-radius:3px;overflow:hidden">
+        <div style="flex:2;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:8px;color:#fff;font-weight:700">Re-evaluation &lt;40%</div>
+        <div style="flex:5;background:var(--orange);display:flex;align-items:center;justify-content:center;font-size:8px;color:#fff;font-weight:700">Zone of Opportunity 41–70%</div>
+        <div style="flex:2;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:8px;color:#fff;font-weight:700">Cusp 71–80%</div>
+        <div style="flex:2;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:8px;color:#fff;font-weight:700">Effective 81%+</div>
+      </div>
+      <table>
+        <thead><tr><th>Benchmark</th><th style="text-align:right">Score</th></tr></thead>
+        <tbody>
+          <tr><td>Global Average (Mean)</td><td style="text-align:right;font-weight:700">60%</td></tr>
+          <tr><td>India Companies (Median)</td><td style="text-align:right;font-weight:700;color:var(--teal)">63%</td></tr>
+          <tr><td>Services Sector (Median)</td><td style="text-align:right;font-weight:700;color:var(--blue)">63%</td></tr>
+          <tr><td>Large Enterprise &gt;5K employees</td><td style="text-align:right;font-weight:700;color:var(--navy)">73%</td></tr>
+          <tr><td>Zone of Effectiveness threshold</td><td style="text-align:right;font-weight:700;color:var(--green)">81%</td></tr>
+          <tr style="background:#FFF8E0"><td><strong>LTTS Estimated Score (FY25-26)</strong></td><td style="text-align:right;font-weight:700;color:var(--gold);font-size:13px">~65%</td></tr>
+        </tbody>
+      </table>
+      <div class="ins-box" style="border-color:var(--gold)"><h4 style="color:var(--navy)">Overall LTTS AIRe Estimate: ~65% — Zone of Opportunity</h4><p>Above global average (60%) and India median (63%). Clear path to Cusp (75%+) by addressing cross-BU gap and eMotional Connect.</p></div>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+      <div style="font-size:8px;font-weight:700;color:var(--xgray);letter-spacing:1px">LTTS ESTIMATED AIRe SCORE BY PILLAR</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="background:var(--lgray);border-left:4px solid var(--teal);padding:10px;border-radius:2px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+            <span style="font-size:10px;font-weight:700;color:var(--teal)">Appreciation</span>
+            <span class="badge-status" style="background:var(--green)">STRONG</span>
+          </div>
+          <div class="score-bar-wrap"><div class="score-bar-track"><div class="score-bar-fill" style="width:78%;background:var(--teal)"></div></div><div class="score-val" style="color:var(--teal)">78%</div></div>
+          <div style="font-size:8px;color:var(--xgray);margin-top:3px">High volume, multi-programme. Cross-BU gap reduces score.</div>
+        </div>
+        <div style="background:var(--lgray);border-left:4px solid var(--blue);padding:10px;border-radius:2px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+            <span style="font-size:10px;font-weight:700;color:var(--blue)">Incentivization</span>
+            <span class="badge-status" style="background:var(--orange)">MODERATE</span>
+          </div>
+          <div class="score-bar-wrap"><div class="score-bar-track"><div class="score-bar-fill" style="width:60%;background:var(--blue)"></div></div><div class="score-val" style="color:var(--blue)">60%</div></div>
+          <div style="font-size:8px;color:var(--xgray);margin-top:3px">Clarity strong. Gamification + social status can lift Impetus.</div>
+        </div>
+        <div style="background:var(--lgray);border-left:4px solid var(--orange);padding:10px;border-radius:2px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+            <span style="font-size:10px;font-weight:700;color:var(--orange)">Reinforcement</span>
+            <span class="badge-status" style="background:var(--green)">STRONG</span>
+          </div>
+          <div class="score-bar-wrap"><div class="score-bar-track"><div class="score-bar-fill" style="width:72%;background:var(--orange)"></div></div><div class="score-val" style="color:var(--orange)">72%</div></div>
+          <div style="font-size:8px;color:var(--xgray);margin-top:3px">Values-linked badges in top 10. Specificity is a design strength.</div>
+        </div>
+        <div style="background:var(--lgray);border-left:4px solid var(--purple);padding:10px;border-radius:2px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+            <span style="font-size:10px;font-weight:700;color:var(--purple)">eMotional Connect</span>
+            <span class="badge-status" style="background:var(--red)">DEVELOP</span>
+          </div>
+          <div class="score-bar-wrap"><div class="score-bar-track"><div class="score-bar-fill" style="width:55%;background:var(--purple)"></div></div><div class="score-val" style="color:var(--purple)">55%</div></div>
+          <div style="font-size:8px;color:var(--xgray);margin-top:3px">Celebrating Families strong. Message personalization is the gap.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 15: BENCHMARKS TABLE -->
+<div class="slide">
+  <div class="sec-label" style="background:var(--blue)">GLOBAL BENCHMARKS &nbsp;•&nbsp; WHERE LTTS STANDS VS RESEARCH</div>
+  <div class="slide-title"><h2>The Recognition Gap — Signal by Signal</h2><p>LTTS vs Gallup 2024  •  AIRe Benchmarking Report  •  GPTW × Vantage Circle  •  OC Tanner  •  Achievers 2022</p></div>
+  <div class="content" style="flex-direction:column;gap:6px">
+    <div style="display:grid;grid-template-columns:90px 160px 1fr 1fr;gap:0;font-size:8px;font-weight:700;color:var(--xgray);letter-spacing:1px;padding:0 6px 4px">
+      <div>STATUS</div><div>SIGNAL</div><div>GLOBAL RESEARCH</div><div>LTTS REALITY</div>
+    </div>
+    <div style="display:grid;grid-template-columns:90px 160px 1fr 1fr;gap:8px;align-items:center;background:#E8F8F0;padding:8px 6px;border-left:4px solid var(--green);border-radius:2px"><span class="badge-status" style="background:var(--green)">AHEAD</span><span style="font-size:9px;font-weight:700;color:var(--navy)">Appreciation Volume</span><span style="font-size:9px;color:var(--xgray)">55% of employees globally feel truly recognized. High-recognition cultures show 4× performance lift. (Gallup)</span><span style="font-size:9px;color:var(--dgray)">85,420 appreciations — +45% YoY. Well ahead of most enterprises in India.</span></div>
+    <div style="display:grid;grid-template-columns:90px 160px 1fr 1fr;gap:8px;align-items:center;background:#E8F8F0;padding:8px 6px;border-left:4px solid var(--green);border-radius:2px"><span class="badge-status" style="background:var(--green)">AHEAD</span><span style="font-size:9px;font-weight:700;color:var(--navy)">Programme Maturity</span><span style="font-size:9px;color:var(--xgray)">44% of Indian companies have no structured R&R system. (GPTW × VC)</span><span style="font-size:9px;color:var(--dgray)">LTTS: fully platform-enabled, multi-programme — peer badges, monetary, milestones, life events, manager-led.</span></div>
+    <div style="display:grid;grid-template-columns:90px 160px 1fr 1fr;gap:8px;align-items:center;background:#E8F0F8;padding:8px 6px;border-left:4px solid var(--blue);border-radius:2px"><span class="badge-status" style="background:var(--blue)">ALIGNED</span><span style="font-size:9px;font-weight:700;color:var(--navy)">Award Design Balance</span><span style="font-size:9px;color:var(--xgray)">Recognition budget &lt;$100/emp/year delivers 2× impact through frequency + selective high-value awards.</span><span style="font-size:9px;color:var(--dgray)">SPOT (52% of awards) + Star of Month (25K+ high-value). Balance is well-designed per AIRe.</span></div>
+    <div style="display:grid;grid-template-columns:90px 160px 1fr 1fr;gap:8px;align-items:center;background:#FDF0F0;padding:8px 6px;border-left:4px solid var(--red);border-radius:2px"><span class="badge-status" style="background:var(--red)">GAP</span><span style="font-size:9px;font-weight:700;color:var(--navy)">Cross-Dept Recognition</span><span style="font-size:9px;color:var(--xgray)">High-performing programs achieve 25–30% cross-dept rate. (AIRe Benchmarking Report 2022-23)</span><span style="font-size:9px;color:var(--dgray)">LTTS: 10.5%. A 14.5pp gap. Peer silos across BUs are the #1 improvement opportunity.</span></div>
+    <div style="display:grid;grid-template-columns:90px 160px 1fr 1fr;gap:8px;align-items:center;background:#FDF0F0;padding:8px 6px;border-left:4px solid var(--red);border-radius:2px"><span class="badge-status" style="background:var(--red)">GAP</span><span style="font-size:9px;font-weight:700;color:var(--navy)">eMotional Connect</span><span style="font-size:9px;color:var(--xgray)">64% of employees want more meaningful (specific, personal) recognition — not just more frequent. (Achievers 2022)</span><span style="font-size:9px;color:var(--dgray)">'I Appreciate' is #1 badge by volume. Generic recognition is the active gap.</span></div>
+    <div style="display:grid;grid-template-columns:90px 160px 1fr 1fr;gap:8px;align-items:center;background:#FFF3E8;padding:8px 6px;border-left:4px solid var(--orange);border-radius:2px"><span class="badge-status" style="background:var(--orange)">DEVELOP</span><span style="font-size:9px;font-weight:700;color:var(--navy)">Manager Engagement</span><span style="font-size:9px;color:var(--xgray)">Manager engagement at 22% globally (Gallup 2025) — down from 27%. The manager layer is the limiting factor.</span><span style="font-size:9px;color:var(--dgray)">2,754 managers activated (+4.4% YoY, +468% since FY22-23). Strong growth, significant headroom remains.</span></div>
+  </div>
+</div>
+
+<!-- SLIDE 16: IMPROVEMENT OPPORTUNITIES -->
+<div class="slide">
+  <div class="sec-label" style="background:var(--navy)">IMPROVEMENT OPPORTUNITIES &nbsp;•&nbsp; THREE DATA-BACKED FOCUS AREAS</div>
+  <div class="slide-title"><h2>From Zone of Opportunity to Zone of Effectiveness</h2><p>Three areas where focused investment will move LTTS's AIRe score from ~65% to 75%+</p></div>
+  <div class="content" style="gap:10px">
+    <div style="flex:1;background:var(--lgray);border-top:5px solid var(--orange);border-radius:3px;padding:12px;display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:28px;font-weight:700;color:var(--orange)">01</span><span style="font-size:13px;font-weight:700;color:var(--navy)">Break Cross-BU Silos</span></div>
+      <div style="font-size:8px;color:var(--orange);font-style:italic">Target: 10.5% → 18% cross-dept rate</div>
+      <p style="font-size:9px;color:var(--dgray)">LTTS's plant-engineering concentration (42.3%) is a single-BU dependency risk. AIRe Coverage dimension scores highest when recognition flows across org boundaries.</p>
+      <ul style="font-size:9px;color:var(--dgray);list-style:none;line-height:1.8">
+        <li>▸ Cross-BU Champions quarterly campaign</li>
+        <li>▸ Cross-dept leaderboards on ROAR</li>
+        <li>▸ BU-level targets with QBR reporting</li>
+        <li>▸ Feature inter-BU stories in town halls</li>
+        <li>▸ Milestone: 10.5% → 14% H1, → 18% FY end</li>
+      </ul>
+      <div style="margin-top:auto;background:var(--orange);color:#fff;font-size:8px;font-weight:700;padding:4px 8px;border-radius:2px">AIRe Impact: Appreciation Coverage ↑ &nbsp;|&nbsp; Reinforcement Alignment ↑</div>
+    </div>
+    <div style="flex:1;background:var(--lgray);border-top:5px solid var(--purple);border-radius:3px;padding:12px;display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:28px;font-weight:700;color:var(--purple)">02</span><span style="font-size:13px;font-weight:700;color:var(--navy)">Elevate eMotional Connect</span></div>
+      <div style="font-size:8px;color:var(--purple);font-style:italic">Personalization + Delivery: ~55% → 72%</div>
+      <p style="font-size:9px;color:var(--dgray)">64% of employees want recognition specific, personal, and about the difference they made. Generic 'I Appreciate' as #1 badge signals a personalization gap.</p>
+      <ul style="font-size:9px;color:var(--dgray);list-style:none;line-height:1.8">
+        <li>▸ AI Recognition Guide for message quality</li>
+        <li>▸ Scale Celebrating Families to all eligible</li>
+        <li>▸ Recognition Summary PDF for review season</li>
+        <li>▸ Feature top stories in all-hands</li>
+        <li>▸ Milestone: 'I Appreciate' redistributed to values-specific</li>
+      </ul>
+      <div style="margin-top:auto;background:var(--purple);color:#fff;font-size:8px;font-weight:700;padding:4px 8px;border-radius:2px">AIRe Impact: eMotional Connect Personalization ↑ &nbsp;|&nbsp; Delivery ↑</div>
+    </div>
+    <div style="flex:1;background:var(--lgray);border-top:5px solid var(--red);border-radius:3px;padding:12px;display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;align-items:baseline;gap:8px"><span style="font-size:28px;font-weight:700;color:var(--red)">03</span><span style="font-size:13px;font-weight:700;color:var(--navy)">Revive Global Locations</span></div>
+      <div style="font-size:8px;color:var(--red);font-style:italic">Japan -98%, Germany -49%, Poland -87%</div>
+      <p style="font-size:9px;color:var(--dgray)">Steep location-specific declines in monetary awards. Cross-border collaboration exists (US-India: 1,426 mutual appreciations) but local manager activation is missing.</p>
+      <ul style="font-size:9px;color:var(--dgray);list-style:none;line-height:1.8">
+        <li>▸ Geo-specific award calendars + local campaigns</li>
+        <li>▸ Manager R&R training: US, Germany, Japan</li>
+        <li>▸ Location-level AIRe health scores quarterly</li>
+        <li>▸ One cross-location recognition campaign H1</li>
+        <li>▸ Milestone: Reverse 3-location decline by FY end</li>
+      </ul>
+      <div style="margin-top:auto;background:var(--red);color:#fff;font-size:8px;font-weight:700;padding:4px 8px;border-radius:2px">AIRe Impact: Coverage ↑ &nbsp;|&nbsp; Incentivization Impetus ↑</div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 17: LOCATION PERFORMANCE -->
+<div class="slide">
+  <div class="sec-label" style="background:var(--navy)">MONETARY &nbsp;•&nbsp; GLOBAL LOCATION PERFORMANCE — FY24-25 vs FY25-26</div>
+  <div class="slide-title"><h2>Three Locations Showing Sharp Declines — A Leadership Attention Point</h2><p>Non-India monetary award value by location  |  FY 2024-25 vs FY 2025-26</p></div>
+  <div class="content">
+    <div style="flex:1">
+      <table>
+        <thead><tr><th>Location</th><th style="text-align:right">FY24-25</th><th style="text-align:right">FY25-26</th><th style="text-align:right">Change</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>United States</td><td style="text-align:right">₹56.9L</td><td style="text-align:right;font-weight:700">₹50.0L</td><td style="text-align:right;color:var(--green);font-weight:700">~Stable</td><td><span class="badge-status" style="background:var(--blue)">Stable</span></td></tr>
+          <tr><td>Germany</td><td style="text-align:right">₹12.6L</td><td style="text-align:right;font-weight:700">₹6.4L</td><td style="text-align:right;color:var(--red);font-weight:700">-49.1%</td><td><span class="badge-status" style="background:var(--red)">Decline</span></td></tr>
+          <tr><td>Japan</td><td style="text-align:right">₹36.8L</td><td style="text-align:right;font-weight:700">₹0.73L</td><td style="text-align:right;color:var(--red);font-weight:700">-98.0%</td><td><span class="badge-status" style="background:var(--red)">Critical</span></td></tr>
+          <tr><td>Poland</td><td style="text-align:right">₹8.1L</td><td style="text-align:right;font-weight:700">₹1.0L</td><td style="text-align:right;color:var(--red);font-weight:700">-87.1%</td><td><span class="badge-status" style="background:var(--red)">Critical</span></td></tr>
+          <tr><td>United Kingdom</td><td style="text-align:right">₹5.6L</td><td style="text-align:right;font-weight:700">₹5.0L</td><td style="text-align:right;color:var(--orange);font-weight:700">-11.3%</td><td><span class="badge-status" style="background:var(--orange)">Monitor</span></td></tr>
+          <tr><td>Netherlands</td><td style="text-align:right">₹3.4L</td><td style="text-align:right;font-weight:700">₹2.0L</td><td style="text-align:right;color:var(--orange);font-weight:700">-40.7%</td><td><span class="badge-status" style="background:var(--orange)">Monitor</span></td></tr>
+          <tr style="background:#f0f4ff"><td><strong>India</strong></td><td style="text-align:right">₹3.0Cr</td><td style="text-align:right;font-weight:700">₹1.3Cr</td><td style="text-align:right;color:var(--navy);font-weight:700">-56.5%</td><td><span class="badge-status" style="background:var(--navy)">Normalised</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+      <div class="ins-box" style="border-color:var(--red)"><h4 style="color:var(--red)">Japan: -98% YoY — Action Required</h4><p>From ₹36.8L in FY24-25 to ₹0.73L in FY25-26. Near-complete collapse. Requires immediate investigation — manager activation, local HR engagement, budget review.</p></div>
+      <div class="ins-box" style="border-color:var(--red)"><h4 style="color:var(--red)">Poland & Germany: -87% / -49%</h4><p>Two key European engineering hubs showing steep declines. Cross-border collaboration exists (421 Germany-India appreciations) but monetary recognition is not following.</p></div>
+      <div class="ins-box" style="border-color:var(--blue)"><h4 style="color:var(--blue)">India: -56.5% — Context Matters</h4><p>India decline is primarily the planned FY25-26 budget normalization. Non-monetary appreciation from India remains strong at 96.1% of all volume.</p></div>
+      <div class="ins-box" style="border-color:var(--navy)"><h4 style="color:var(--navy)">US: Stable — Expansion Opportunity</h4><p>US holds at ~₹50L. India-US corridor has 1,426 mutual appreciations. US is the strongest international partner for cross-border growth.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 18: MANAGER ACTIVATION -->
+<div class="slide">
+  <div class="sec-label" style="background:var(--navy)">MANAGER ACTIVATION &nbsp;•&nbsp; THE LIMITING FACTOR IN RECOGNITION REACH</div>
+  <div class="slide-title"><h2>The Manager Layer — 2,754 Activators, Significant Headroom</h2><p>Gallup 2025: Manager engagement at 22% globally — the manager layer is the limiting factor</p></div>
+  <div class="content" style="flex-direction:column;gap:10px">
+    <div class="kpi-row">
+      <div class="kpi-card"><div class="accent" style="background:var(--blue)"></div><div class="body"><div class="val" style="color:var(--blue)">2,754</div><div class="lbl">Managers who nominated ≥1 award</div><div class="sub">+4.4% YoY</div></div></div>
+      <div class="kpi-card"><div class="accent" style="background:var(--green)"></div><div class="body"><div class="val" style="color:var(--green)">485</div><div class="lbl">Managers in FY22-23 vs 2,754 today</div><div class="sub">+468% growth</div></div></div>
+      <div class="kpi-card"><div class="accent" style="background:var(--red)"></div><div class="body"><div class="val" style="color:var(--red)">22%</div><div class="lbl">Global manager engagement (Gallup)</div><div class="sub">↓ from 27%</div></div></div>
+      <div class="kpi-card"><div class="accent" style="background:var(--teal)"></div><div class="body"><div class="val" style="color:var(--teal)">4×</div><div class="lbl">Performance lift in high-recognition cultures</div><div class="sub">Gallup 2024</div></div></div>
+    </div>
+    <div class="wdtus" style="flex:1">
+      <h4>WHAT THE DATA TELLS US</h4>
+      <div class="wdtus-row"><div class="hdr">Manager Activation is Improving</div><div class="txt">2,754 LTTS managers made at least one monetary nomination in FY25-26, up from 485 in FY22-23 (+468%). The manager recognition habit is forming — but 4.4% YoY growth suggests saturation risk unless new mechanisms are deployed.</div></div>
+      <div class="wdtus-row"><div class="hdr">The Gallup Warning</div><div class="txt">Global manager engagement dropped to 22% (from 27%) — the lowest since tracking began. Disengaged managers don't recognize their teams. LTTS's non-monetary data shows most appreciations come from a single BU, suggesting manager activation is concentrated, not distributed.</div></div>
+      <div class="wdtus-row"><div class="hdr">AIRe: Frequency is the Key Dimension</div><div class="txt">AIRe Benchmarking: Frequency (under Appreciation) has maximum scope for enhancement globally. Manager nudges at project completion, milestone events, and post-review cycles are the most cost-effective frequency drivers.</div></div>
+      <div class="wdtus-row"><div class="hdr">FY26-27 Recommendation</div><div class="txt">Build a Manager Recognition Toolkit: team-level dashboards, cadence nudges, and quarterly 'Recognition Champion' spotlight. Target: every people manager makes ≥1 recognition per month. Track via ROAR platform analytics.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 19: STRATEGIC PRIORITIES -->
+<div class="slide">
+  <div class="sec-label" style="background:var(--navy)">STRATEGIC PRIORITIES &nbsp;•&nbsp; FY 2026-27 &nbsp;•&nbsp; MOVING FROM GOOD TO GREAT</div>
+  <div class="slide-title"><h2>Four Priorities to Lift LTTS's AIRe Score from ~65% to 75%+</h2><p>Based on FY25-26 data analysis, AIRe diagnostic, and global R&R benchmarks</p></div>
+  <div class="content">
+    <div class="priority-grid" style="flex:1">
+      <div class="pri-card" style="border-top:5px solid var(--orange)">
+        <div class="num" style="color:var(--orange)">01</div>
+        <h3>Break Cross-BU Silos</h3>
+        <div class="target" style="color:var(--orange)">Target: 10.5% → 18% cross-dept rate</div>
+        <ul>
+          <li>Launch Cross-BU Champions quarterly campaign</li>
+          <li>Cross-dept leaderboards and visibility feed on ROAR</li>
+          <li>BU-level cross-dept targets with QBR reporting</li>
+          <li>Feature inter-BU recognition in leadership comms</li>
+        </ul>
+        <div class="aire-tag" style="background:var(--orange)">AIRe: Appreciation Coverage ↑</div>
+      </div>
+      <div class="pri-card" style="border-top:5px solid var(--purple)">
+        <div class="num" style="color:var(--purple)">02</div>
+        <h3>Elevate eMotional Connect</h3>
+        <div class="target" style="color:var(--purple)">Personalization + Delivery: ~55% → 70%</div>
+        <ul>
+          <li>Deploy AI Recognition Guide for message quality</li>
+          <li>Scale Celebrating Families to all eligible employees</li>
+          <li>Recognition Summary PDF for review season</li>
+          <li>Feature top recognition stories in all-hands</li>
+        </ul>
+        <div class="aire-tag" style="background:var(--purple)">AIRe: eMotional Connect ↑</div>
+      </div>
+      <div class="pri-card" style="border-top:5px solid var(--red)">
+        <div class="num" style="color:var(--red)">03</div>
+        <h3>Revive Global Locations</h3>
+        <div class="target" style="color:var(--red)">Japan, Germany, Poland: reverse declines</div>
+        <ul>
+          <li>Geo-specific award calendars + local campaigns</li>
+          <li>Manager R&R training: US, Germany, Japan, Poland</li>
+          <li>Location-level AIRe health scores quarterly</li>
+          <li>One cross-location recognition campaign in H1</li>
+        </ul>
+        <div class="aire-tag" style="background:var(--red)">AIRe: Coverage + Impetus ↑</div>
+      </div>
+      <div class="pri-card" style="border-top:5px solid var(--navy)">
+        <div class="num" style="color:var(--navy)">04</div>
+        <h3>Measure Recognition ROI</h3>
+        <div class="target" style="color:var(--navy)">Link R&R data to attrition, eNPS, performance</div>
+        <ul>
+          <li>Integrate ROAR data with LTTS HR analytics</li>
+          <li>Build quarterly recognition health scorecard</li>
+          <li>Set BU-level participation targets by tenure</li>
+          <li>CHRO-ready ROI dashboard by Q2 FY26-27</li>
+        </ul>
+        <div class="aire-tag" style="background:var(--navy)">AIRe: Alignment ↑ &nbsp;|&nbsp; Delivery ↑</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 20: WHERE TO NEXT -->
+<div class="slide" style="background:var(--navy)">
+  <div style="width:8px;background:var(--gold);position:absolute;left:0;top:0;bottom:38px"></div>
+  <div style="padding:24px 28px 8px 28px;flex-shrink:0">
+    <div style="font-size:24px;font-weight:700;color:#fff;margin-bottom:8px">Where Would You Like to Go Next?</div>
+    <div style="font-size:10px;color:#aabbd0;font-style:italic">A working conversation — not just a report. Push back on anything that doesn't fit your reality.</div>
+  </div>
+  <div class="disc-grid" style="padding:10px 28px 44px;flex:1">
+    <div class="disc-card" style="border-top:4px solid var(--gold)">
+      <div class="dh" style="color:var(--gold)">The appreciation surge</div>
+      <div class="dt">85,420 appreciations, +45% growth — does this match what your managers experience on the ground, or is the story different at team level?</div>
+    </div>
+    <div class="disc-card" style="border-top:4px solid var(--teal)">
+      <div class="dh" style="color:var(--teal)">The 10.5% cross-BU gap</div>
+      <div class="dt">10.5% cross-BU recognition vs 25-30% benchmark. Is breaking BU silos a current leadership priority — what would 18% feel like culturally?</div>
+    </div>
+    <div class="disc-card" style="border-top:4px solid var(--orange)">
+      <div class="dh" style="color:var(--orange)">The monetary normalization</div>
+      <div class="dt">FY25-26 award value declined 44% vs FY24-25 peak. Is this a deliberate reset, or are there pockets where monetary recognition should be restored?</div>
+    </div>
+    <div class="disc-card" style="border-top:4px solid var(--red)">
+      <div class="dh" style="color:var(--red)">The global location declines</div>
+      <div class="dt">Japan -98%, Poland -87%, Germany -49%. Is R&R localization on the FY26-27 roadmap, or managed separately through local HR?</div>
+    </div>
+    <div class="disc-card" style="border-top:4px solid var(--purple)">
+      <div class="dh" style="color:var(--purple)">The AIRe journey</div>
+      <div class="dt">LTTS is estimated at ~65% — Zone of Opportunity. The path to Zone of Effectiveness (81%+) is clear. Is LTTS ready for a formal AIRe Assessment?</div>
+    </div>
+    <div class="disc-card" style="border-top:4px solid var(--green)">
+      <div class="dh" style="color:var(--green)">The ROI conversation</div>
+      <div class="dt">Correlating R&R data with attrition, eNPS, and performance — is the CHRO ready to make recognition ROI a board-level metric in FY26-27?</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /deck -->
+
+<!-- Navigation -->
+<div id="nav">
+  <button id="btn-prev" onclick="go(-1)" disabled>← Prev</button>
+  <div style="display:flex;align-items:center;gap:10px">
+    <button id="jump-btn" onclick="toggleJump()">≡ Slides</button>
+    <div id="slide-dots"></div>
+    <div id="slide-counter">1 / 20</div>
+  </div>
+  <button id="btn-next" onclick="go(1)">Next →</button>
+</div>
+
+<div id="jump-menu"></div>
+
+<script>
+const TITLES = [
+  "Cover","The Market Reality","At a Glance","Non-Monetary Growth",
+  "Badge Intelligence","The 10.5% Gap","5-Year Monetary","Award Mix & Departments",
+  "Platform Engagement","Quarterly Cadence","AIRe Framework Intro",
+  "AIRe: Appreciation & Incentivization","AIRe: Reinforcement & eMotional Connect",
+  "AIRe Scorecard","Global Benchmarks","Improvement Opportunities",
+  "Location Performance","Manager Activation","Strategic Priorities","Where to Next"
+];
+const slides = document.querySelectorAll('.slide');
+const N = slides.length;
+let cur = 0;
+
+// Build dots & jump menu
+const dotsEl = document.getElementById('slide-dots');
+const menuEl = document.getElementById('jump-menu');
+slides.forEach((_, i) => {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => jumpTo(i);
+  dotsEl.appendChild(d);
+  const m = document.createElement('div');
+  m.innerHTML = `<span>${i+1}</span>${TITLES[i]}`;
+  m.onclick = () => { jumpTo(i); toggleJump(false); };
+  menuEl.appendChild(m);
+});
+
+function jumpTo(n) {
+  slides[cur].classList.remove('active');
+  document.querySelectorAll('.dot')[cur].classList.remove('active');
+  cur = Math.max(0, Math.min(N-1, n));
+  slides[cur].classList.add('active');
+  document.querySelectorAll('.dot')[cur].classList.add('active');
+  document.getElementById('slide-counter').textContent = `${cur+1} / ${N}`;
+  document.getElementById('btn-prev').disabled = cur === 0;
+  document.getElementById('btn-next').disabled = cur === N-1;
+  document.getElementById('progress').style.width = `${(cur/(N-1))*100}%`;
+}
+function go(d) { jumpTo(cur + d); }
+function toggleJump(force) {
+  const m = document.getElementById('jump-menu');
+  m.classList.toggle('open', force !== undefined ? force : !m.classList.contains('open'));
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(1);
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') go(-1);
+  if (e.key === 'Escape') toggleJump(false);
+});
+document.addEventListener('click', e => {
+  if (!e.target.closest('#jump-menu') && !e.target.closest('#jump-btn'))
+    toggleJump(false);
+});
+jumpTo(0);
+</script>
+</body>
+</html>
